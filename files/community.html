@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Community Map — NourishAI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="css/style.css"/>
+<style>
+.community-page { padding: 100px 40px 80px; max-width: 1200px; margin: 0 auto; }
+.filter-row { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:28px; }
+.filter-btn {
+  padding:8px 18px; border-radius:100px;
+  border:1.5px solid var(--border); background:white;
+  font-size:13px; cursor:pointer; font-family:var(--font-body);
+  color:var(--text-muted); transition:all .2s;
+}
+.filter-btn.active { background:var(--green); color:white; border-color:var(--green); }
+.filter-btn:hover:not(.active) { border-color:var(--green); color:var(--green); }
+.map-layout { display:grid; grid-template-columns:1fr 360px; gap:20px; min-height:500px; }
+.map-canvas {
+  background:white; border-radius:var(--radius); border:1px solid var(--border);
+  position:relative; overflow:hidden; min-height:480px;
+}
+.map-bg { width:100%; height:100%; }
+.map-pin {
+  position:absolute; cursor:pointer;
+  transition:transform .2s;
+}
+.map-pin:hover { transform:scale(1.2); z-index:10; }
+.pin-dot {
+  width:36px; height:36px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-size:16px; border:2px solid white;
+  box-shadow:0 2px 12px rgba(0,0,0,0.15);
+}
+.pin-dot.cook { background:var(--green); }
+.pin-dot.farm { background:#f59e0b; }
+.pin-dot.vendor { background:#6366f1; }
+.pin-label {
+  background:white; border-radius:6px; padding:2px 8px;
+  font-size:10px; font-family:var(--font-mono);
+  white-space:nowrap; margin-top:2px; text-align:center;
+  box-shadow:0 1px 4px rgba(0,0,0,.1); color:var(--ink);
+}
+.map-legend {
+  position:absolute; bottom:16px; left:16px;
+  background:white; border-radius:10px; padding:10px 14px;
+  border:1px solid var(--border); display:flex; gap:14px;
+}
+.legend-item { display:flex; align-items:center; gap:6px; font-size:11px; color:var(--text-muted); }
+.legend-dot { width:10px; height:10px; border-radius:50%; }
+.cards-col { display:flex; flex-direction:column; gap:14px; max-height:500px; overflow-y:auto; padding-right:4px; }
+.listing-card {
+  background:white; border-radius:var(--radius-sm); padding:18px;
+  border:1px solid var(--border); cursor:pointer;
+  transition:transform .2s, border-color .2s;
+}
+.listing-card:hover { transform:translateY(-2px); border-color:var(--green); }
+.listing-header { display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+.listing-avatar {
+  width:38px; height:38px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-size:18px;
+}
+.listing-name { font-size:14px; font-weight:500; }
+.listing-type { font-size:11px; font-family:var(--font-mono); color:var(--text-muted); }
+.listing-items { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; }
+.listing-tag {
+  font-size:11px; padding:3px 10px; border-radius:100px;
+  background:var(--cream); color:var(--text-muted);
+}
+.listing-footer { display:flex; align-items:center; justify-content:space-between; }
+.listing-rating { font-size:12px; color:var(--text-muted); font-family:var(--font-mono); }
+.listing-dist { font-size:11px; color:var(--text-muted); font-family:var(--font-mono); }
+.order-btn {
+  padding:6px 14px; border-radius:100px;
+  background:var(--ink); color:var(--cream);
+  border:none; font-size:12px; cursor:pointer; font-family:var(--font-body);
+  transition:background .2s;
+}
+.order-btn:hover { background:var(--green); }
+.hyg-badge {
+  display:inline-flex; align-items:center; gap:4px;
+  font-size:11px; padding:3px 8px; border-radius:100px;
+  font-family:var(--font-mono);
+}
+.hyg-badge.a { background:var(--green-pale); color:var(--green); }
+.hyg-badge.b { background:var(--amber-light); color:#78350f; }
+</style>
+</head>
+<body>
+<div class="cursor" id="cursor"></div>
+<div class="cursor-trail" id="cursorTrail"></div>
+<nav class="nav scrolled" id="nav">
+  <div class="nav-inner">
+    <a href="index.html" class="logo"><span class="logo-mark">N</span><span class="logo-text">NourishAI</span></a>
+    <div class="nav-links">
+      <a href="scan.html">Scan</a>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="community.html" style="color:var(--green);font-weight:500">Community</a>
+      <a href="coach.html">Coach</a>
+    </div>
+    <a href="scan.html" class="nav-cta">+ Log meal</a>
+  </div>
+</nav>
+
+<div class="community-page">
+  <div style="margin-bottom:32px">
+    <p class="eyebrow">Neighbourhood Food Map</p>
+    <h1 style="font-family:var(--font-display);font-size:clamp(32px,4vw,52px);margin-bottom:10px">Healthy food, <em style="font-style:italic;color:var(--green)">near you</em></h1>
+    <p style="font-size:16px;color:var(--text-muted);font-weight:300">Home cooks, local farms, and street vendors — all hygiene-rated by your community.</p>
+  </div>
+
+  <div class="filter-row">
+    <button class="filter-btn active" onclick="setFilter(this,'all')">All nearby</button>
+    <button class="filter-btn" onclick="setFilter(this,'cook')">🍳 Home cooks</button>
+    <button class="filter-btn" onclick="setFilter(this,'farm')">🌾 Local farms</button>
+    <button class="filter-btn" onclick="setFilter(this,'vendor')">🛒 Street vendors</button>
+    <button class="filter-btn" onclick="setFilter(this,'jain')">🟢 Jain-friendly</button>
+    <button class="filter-btn" onclick="setFilter(this,'vegan')">🌱 Vegan</button>
+  </div>
+
+  <div class="map-layout">
+    <div class="map-canvas">
+      <!-- Simplified SVG map -->
+      <svg class="map-bg" viewBox="0 0 700 480" xmlns="http://www.w3.org/2000/svg">
+        <rect width="700" height="480" fill="#f0ece4"/>
+        <!-- Streets -->
+        <rect x="0" y="200" width="700" height="18" fill="#e8e2d8" rx="2"/>
+        <rect x="0" y="320" width="700" height="14" fill="#e8e2d8" rx="2"/>
+        <rect x="180" y="0" width="16" height="480" fill="#e8e2d8" rx="2"/>
+        <rect x="420" y="0" width="16" height="480" fill="#e8e2d8" rx="2"/>
+        <rect x="580" y="0" width="12" height="480" fill="#e8e2d8" rx="2"/>
+        <!-- Blocks -->
+        <rect x="20" y="30" width="140" height="150" fill="#e2ddd5" rx="8"/>
+        <rect x="210" y="30" width="180" height="150" fill="#e2ddd5" rx="8"/>
+        <rect x="450" y="30" width="120" height="150" fill="#e2ddd5" rx="8"/>
+        <rect x="20" y="240" width="140" height="60" fill="#e2ddd5" rx="8"/>
+        <rect x="210" y="240" width="180" height="60" fill="#e2ddd5" rx="8"/>
+        <rect x="450" y="240" width="120" height="60" fill="#e2ddd5" rx="8"/>
+        <rect x="20" y="350" width="140" height="100" fill="#e2ddd5" rx="8"/>
+        <rect x="210" y="350" width="180" height="100" fill="#e2ddd5" rx="8"/>
+        <rect x="450" y="350" width="120" height="100" fill="#e2ddd5" rx="8"/>
+        <rect x="610" y="350" width="70" height="100" fill="#e2ddd5" rx="8"/>
+        <!-- Park -->
+        <rect x="610" y="30" width="70" height="150" fill="#c8e6c9" rx="8"/>
+        <text x="645" y="110" font-size="10" fill="#4caf50" text-anchor="middle" font-family="sans-serif">🌳</text>
+        <!-- You are here -->
+        <circle cx="350" cy="210" r="12" fill="#2d6a4f"/>
+        <circle cx="350" cy="210" r="6" fill="white"/>
+        <text x="350" y="198" font-size="9" fill="#2d6a4f" text-anchor="middle" font-family="sans-serif">You</text>
+      </svg>
+
+      <!-- Pins -->
+      <div class="map-pin" style="left:8%;top:12%" title="Meena Aunty - Home Cook">
+        <div class="pin-dot cook">🍳</div>
+        <div class="pin-label">Meena Aunty</div>
+      </div>
+      <div class="map-pin" style="left:55%;top:8%" title="Green Roots Farm">
+        <div class="pin-dot farm">🌾</div>
+        <div class="pin-label">Green Roots</div>
+      </div>
+      <div class="map-pin" style="left:70%;top:60%" title="Ramesh Chaat - Street Vendor">
+        <div class="pin-dot vendor">🛒</div>
+        <div class="pin-label">Ramesh Chaat</div>
+      </div>
+      <div class="map-pin" style="left:28%;top:75%" title="Sunita Kitchen">
+        <div class="pin-dot cook">🍳</div>
+        <div class="pin-label">Sunita Kitchen</div>
+      </div>
+      <div class="map-pin" style="left:15%;top:55%" title="Organic Valley Farm">
+        <div class="pin-dot farm">🌾</div>
+        <div class="pin-label">Organic Valley</div>
+      </div>
+
+      <div class="map-legend">
+        <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div>Home cook</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#f59e0b"></div>Farm</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#6366f1"></div>Vendor</div>
+      </div>
+    </div>
+
+    <div class="cards-col">
+      <div class="listing-card">
+        <div class="listing-header">
+          <div class="listing-avatar" style="background:var(--green-pale)">👩‍🍳</div>
+          <div>
+            <div class="listing-name">Meena Aunty's Kitchen</div>
+            <div class="listing-type">Home Cook · 0.4 km away</div>
+          </div>
+        </div>
+        <div class="listing-items">
+          <span class="listing-tag">Dal tadka</span>
+          <span class="listing-tag">Rajma</span>
+          <span class="listing-tag">Roti</span>
+          <span class="listing-tag">Jain-friendly 🟢</span>
+        </div>
+        <div class="listing-footer">
+          <div>
+            <div class="listing-rating">⭐ 4.9 · 234 orders</div>
+            <span class="hyg-badge a">A+ Hygiene</span>
+          </div>
+          <button class="order-btn">Order ₹85</button>
+        </div>
+      </div>
+      <div class="listing-card">
+        <div class="listing-header">
+          <div class="listing-avatar" style="background:#fef3c7">🌾</div>
+          <div>
+            <div class="listing-name">Green Roots Farm</div>
+            <div class="listing-type">Local Farm · 1.2 km away</div>
+          </div>
+        </div>
+        <div class="listing-items">
+          <span class="listing-tag">Organic spinach</span>
+          <span class="listing-tag">Tomatoes</span>
+          <span class="listing-tag">Methi</span>
+        </div>
+        <div class="listing-footer">
+          <div>
+            <div class="listing-rating">⭐ 4.7 · Certified Organic</div>
+            <span class="hyg-badge a">A Hygiene</span>
+          </div>
+          <button class="order-btn">Order ₹120</button>
+        </div>
+      </div>
+      <div class="listing-card">
+        <div class="listing-header">
+          <div class="listing-avatar" style="background:#ede9fe">🙋</div>
+          <div>
+            <div class="listing-name">Sunita's Tiffin</div>
+            <div class="listing-type">Home Cook · 0.7 km away</div>
+          </div>
+        </div>
+        <div class="listing-items">
+          <span class="listing-tag">Gujarati thali</span>
+          <span class="listing-tag">Dhokla</span>
+          <span class="listing-tag">Vegan 🌱</span>
+        </div>
+        <div class="listing-footer">
+          <div>
+            <div class="listing-rating">⭐ 4.8 · 89 orders</div>
+            <span class="hyg-badge a">A Hygiene</span>
+          </div>
+          <button class="order-btn">Order ₹95</button>
+        </div>
+      </div>
+      <div class="listing-card">
+        <div class="listing-header">
+          <div class="listing-avatar" style="background:#e0e7ff">🛒</div>
+          <div>
+            <div class="listing-name">Ramesh Healthy Chaat</div>
+            <div class="listing-type">Street Vendor · 0.9 km away</div>
+          </div>
+        </div>
+        <div class="listing-items">
+          <span class="listing-tag">Sprout bhel</span>
+          <span class="listing-tag">Fruit chaat</span>
+          <span class="listing-tag">Low oil ✓</span>
+        </div>
+        <div class="listing-footer">
+          <div>
+            <div class="listing-rating">⭐ 4.5 · 512 orders</div>
+            <span class="hyg-badge b">B+ Hygiene</span>
+          </div>
+          <button class="order-btn">Order ₹40</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="js/main.js"></script>
+<script>
+function setFilter(btn, type) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+</script>
+</body>
+</html>

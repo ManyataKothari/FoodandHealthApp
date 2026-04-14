@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Voice Coach — NourishAI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="css/style.css"/>
+<style>
+.coach-page { padding: 100px 40px 80px; max-width: 800px; margin: 0 auto; }
+.coach-layout { display:grid; grid-template-columns:1fr 1fr; gap:24px; margin-top:32px; }
+.chat-window {
+  background:white; border-radius:var(--radius); border:1px solid var(--border);
+  display:flex; flex-direction:column; height:520px;
+}
+.chat-header {
+  padding:18px 20px; border-bottom:1px solid var(--border);
+  display:flex; align-items:center; gap:12px;
+}
+.coach-avatar {
+  width:40px; height:40px; background:var(--ink); border-radius:50%;
+  display:flex; align-items:center; justify-content:center; font-size:18px;
+}
+.coach-name { font-size:15px; font-weight:500; }
+.coach-status { font-size:11px; color:var(--green); font-family:var(--font-mono); }
+.chat-messages {
+  flex:1; overflow-y:auto; padding:16px; display:flex; flex-direction:column; gap:12px;
+}
+.msg { max-width:80%; padding:12px 14px; border-radius:16px; font-size:13px; line-height:1.5; }
+.msg.ai {
+  background:var(--cream); color:var(--ink); align-self:flex-start;
+  border-radius:4px 16px 16px 16px;
+}
+.msg.user {
+  background:var(--green); color:white; align-self:flex-end;
+  border-radius:16px 16px 4px 16px;
+}
+.msg.typing { opacity:.6; }
+.typing-dots { display:inline-flex; gap:3px; align-items:center; }
+.typing-dots span {
+  width:6px; height:6px; background:var(--text-muted); border-radius:50%;
+  animation:typingDot 1.2s infinite;
+}
+.typing-dots span:nth-child(2){animation-delay:.2s}
+.typing-dots span:nth-child(3){animation-delay:.4s}
+@keyframes typingDot{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-4px)}}
+.chat-input-row {
+  padding:14px 16px; border-top:1px solid var(--border);
+  display:flex; gap:8px; align-items:flex-end;
+}
+.chat-input {
+  flex:1; border:1px solid var(--border); border-radius:12px; padding:10px 14px;
+  font-size:13px; font-family:var(--font-body); resize:none; outline:none;
+  background:var(--cream); color:var(--ink); height:42px;
+  transition:border-color .2s;
+}
+.chat-input:focus { border-color:var(--green); }
+.send-btn {
+  width:40px; height:40px; border-radius:50%; background:var(--green);
+  border:none; cursor:pointer; display:flex; align-items:center; justify-content:center;
+  color:white; font-size:16px; flex-shrink:0; transition:background .2s;
+}
+.send-btn:hover { background:var(--ink); }
+.mic-btn {
+  width:40px; height:40px; border-radius:50%; background:var(--cream-2);
+  border:1px solid var(--border); cursor:pointer;
+  display:flex; align-items:center; justify-content:center; font-size:16px;
+  flex-shrink:0; transition:all .2s; color:var(--ink);
+}
+.mic-btn.active { background:var(--red-soft); border-color:var(--red); animation:micPulse 1s infinite; }
+@keyframes micPulse{0%,100%{box-shadow:0 0 0 0 rgba(192,57,43,.3)}50%{box-shadow:0 0 0 8px rgba(192,57,43,0)}}
+.suggestions-panel {
+  background:var(--ink); border-radius:var(--radius); padding:24px; color:var(--cream);
+  display:flex; flex-direction:column; gap:14px;
+}
+.sugg-title { font-family:var(--font-display); font-size:20px; margin-bottom:4px; }
+.sugg-subtitle { font-size:13px; opacity:.5; font-weight:300; margin-bottom:4px; }
+.sugg-btn {
+  padding:10px 14px; border-radius:10px; text-align:left;
+  border:1px solid rgba(255,255,255,.12); background:rgba(255,255,255,.05);
+  color:var(--cream); font-size:13px; cursor:pointer; font-family:var(--font-body);
+  transition:all .2s; line-height:1.4;
+}
+.sugg-btn:hover { background:rgba(45,106,79,.3); border-color:var(--green); }
+.med-check-section {
+  background:white; border-radius:var(--radius); padding:24px; border:1px solid var(--border);
+  grid-column:span 2;
+}
+.med-check-title { font-family:var(--font-display); font-size:20px; margin-bottom:6px; }
+.med-check-sub { font-size:13px; color:var(--text-muted); margin-bottom:20px; font-weight:300; }
+.med-input-row { display:flex; gap:12px; margin-bottom:16px; }
+.med-input {
+  flex:1; border:1px solid var(--border); border-radius:10px; padding:10px 14px;
+  font-size:14px; font-family:var(--font-body); outline:none; background:var(--cream);
+  transition:border-color .2s;
+}
+.med-input:focus { border-color:var(--green); }
+.check-btn {
+  padding:10px 20px; border-radius:100px; background:var(--ink); color:var(--cream);
+  border:none; cursor:pointer; font-size:14px; font-weight:500; font-family:var(--font-body);
+  transition:background .2s; white-space:nowrap;
+}
+.check-btn:hover { background:var(--green); }
+.conflict-results { display:flex; flex-direction:column; gap:8px; }
+.conflict-item {
+  padding:12px 14px; border-radius:10px; font-size:13px;
+  display:flex; align-items:flex-start; gap:10px;
+}
+.conflict-item.safe { background:var(--green-pale); color:var(--green); }
+.conflict-item.danger { background:var(--red-soft); color:var(--red); }
+.conflict-item.warn { background:var(--amber-light); color:#78350f; }
+</style>
+</head>
+<body>
+<div class="cursor" id="cursor"></div>
+<div class="cursor-trail" id="cursorTrail"></div>
+<nav class="nav scrolled" id="nav">
+  <div class="nav-inner">
+    <a href="index.html" class="logo"><span class="logo-mark">N</span><span class="logo-text">NourishAI</span></a>
+    <div class="nav-links">
+      <a href="scan.html">Scan</a>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="community.html">Community</a>
+      <a href="coach.html" style="color:var(--green);font-weight:500">Coach</a>
+    </div>
+    <a href="scan.html" class="nav-cta">+ Log meal</a>
+  </div>
+</nav>
+
+<div class="coach-page">
+  <p class="eyebrow">AI Health Coach</p>
+  <h1 style="font-family:var(--font-display);font-size:clamp(36px,4vw,58px);line-height:1.05;margin-bottom:12px">Ask anything about <em style="font-style:italic;color:var(--green)">your food</em></h1>
+  <p style="font-size:16px;color:var(--text-muted);font-weight:300">Powered by Gemini · Knows your history · Speaks your culture</p>
+
+  <div class="coach-layout">
+    <div class="chat-window">
+      <div class="chat-header">
+        <div class="coach-avatar">🧠</div>
+        <div>
+          <div class="coach-name">NourishAI Coach</div>
+          <div class="coach-status">● Active · Gemini 1.5 Pro</div>
+        </div>
+      </div>
+      <div class="chat-messages" id="chatMessages">
+        <div class="msg ai">Namaste Priya! 🙏 I've reviewed your last 14 days of meals. Your protein intake has been good, but I'm seeing a consistent shortfall in Vitamin B12 — especially on days you skip dairy. Want me to suggest some easy B12-boosting swaps for your meals today?</div>
+      </div>
+      <div class="chat-input-row">
+        <textarea class="chat-input" id="chatInput" placeholder="Ask about your nutrition…" rows="1" onkeydown="handleKey(event)"></textarea>
+        <button class="mic-btn" id="micBtn" onclick="toggleMic()" title="Voice input">🎤</button>
+        <button class="send-btn" onclick="sendMessage()">↑</button>
+      </div>
+    </div>
+
+    <div class="suggestions-panel">
+      <div class="sugg-title">Quick questions</div>
+      <div class="sugg-subtitle">Tap to ask your coach</div>
+      <button class="sugg-btn" onclick="quickAsk(this)">Why do I feel sleepy after dal rice? 😴</button>
+      <button class="sugg-btn" onclick="quickAsk(this)">I'm doing Navratri vrat — what should I eat for protein?</button>
+      <button class="sugg-btn" onclick="quickAsk(this)">Is my iron level improving this week?</button>
+      <button class="sugg-btn" onclick="quickAsk(this)">Best time for me to eat today based on my sleep?</button>
+      <button class="sugg-btn" onclick="quickAsk(this)">Suggest a high-protein Jain dinner under 500 kcal</button>
+      <button class="sugg-btn" onclick="quickAsk(this)">Scan my prescription for food interactions 💊</button>
+    </div>
+
+    <!-- Med-Meal Conflict Checker -->
+    <div class="med-check-section">
+      <div class="med-check-title">💊 Med-Meal Conflict Checker</div>
+      <div class="med-check-sub">Enter your medications to check for dangerous food interactions. No data is stored.</div>
+      <div class="med-input-row">
+        <input type="text" class="med-input" id="medInput" placeholder="e.g. Atorvastatin, Warfarin, Metformin…"/>
+        <button class="check-btn" onclick="checkMeds()">Check conflicts</button>
+      </div>
+      <div class="conflict-results" id="conflictResults"></div>
+    </div>
+  </div>
+</div>
+
+<script src="js/main.js"></script>
+<script>
+const responses = {
+  'sleepy after dal rice': "Dal rice has a moderate-to-high glycemic load, which causes a blood sugar spike followed by a crash — that's the sleepiness you feel. Try adding a small salad (fibre slows glucose absorption) and reduce rice portion by 25%. Also eating at 1–2 PM aligns with your natural post-lunch cortisol dip, so a 15-min rest is actually normal! 😊",
+  'navratri vrat': "Great question for the festival season! 🪔 For Navratri vrat, your best protein sources are: Singhare ki roti (water chestnut flour — higher protein than sama), Sabudana with peanuts (great combo), Paneer (30g protein per 100g), Dahi (set curd, not flavoured), and Roasted makhana (makhana has 9g protein per 100g). Aim for 60–70g total across the day.",
+  'iron level': "Looking at your 14-day log — your iron intake has actually improved from 52% to 68% of daily requirement! 📈 The green leafy sabzi you added 6 days ago is clearly helping. Keep pairing iron-rich foods (dal, spinach) with Vitamin C sources (lemon juice, tomato) — it boosts absorption by up to 3x.",
+  'best time': "Based on your sleep data and HRV from last night (7h 12min, moderate quality), your cortisol peak is around 8–9 AM. I'd recommend: Breakfast 8–9 AM (light, protein), Lunch 12:30–1:30 PM (your peak digestion window today), Snack 4:30 PM if needed, Dinner 7–8 PM. Avoid eating after 9 PM — your melatonin onset was 10:15 PM last night.",
+  'jain dinner': "Here's a great high-protein Jain dinner under 500 kcal: Paneer bhurji (150g paneer, no onion/garlic — 28g protein, ~280 kcal), 2 whole wheat rotis (no maida — 120 kcal), Cucumber raita with cumin (60 kcal), Small bowl of moong dal (40 kcal). Total: ~500 kcal · 32g protein · Fully Jain ✓",
+  'default': "That's a great question! Based on your personal food history and health profile, I'd recommend speaking with a registered dietitian for specific medical advice. However, I can share general guidance: focus on variety, pair iron with Vitamin C, and keep your meal timings consistent with your biorhythm. Want me to dig deeper into any specific aspect?"
+};
+
+function getResponse(msg) {
+  const m = msg.toLowerCase();
+  if (m.includes('sleepy') || m.includes('tired') || m.includes('dal')) return responses['sleepy after dal rice'];
+  if (m.includes('vrat') || m.includes('navratri') || m.includes('fast')) return responses['navratri vrat'];
+  if (m.includes('iron')) return responses['iron level'];
+  if (m.includes('time') || m.includes('sleep') || m.includes('when')) return responses['best time'];
+  if (m.includes('jain') || m.includes('dinner') || m.includes('protein')) return responses['jain dinner'];
+  return responses['default'];
+}
+
+function addMsg(text, type) {
+  const msgs = document.getElementById('chatMessages');
+  const div = document.createElement('div');
+  div.className = `msg ${type}`;
+  div.textContent = text;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+  return div;
+}
+
+function sendMessage() {
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if (!text) return;
+  addMsg(text, 'user');
+  input.value = '';
+  const typing = addMsg('', 'ai typing');
+  typing.innerHTML = '<div class="typing-dots"><span></span><span></span><span></span></div>';
+  setTimeout(() => {
+    typing.className = 'msg ai';
+    typing.textContent = getResponse(text);
+    document.getElementById('chatMessages').scrollTop = 99999;
+  }, 1400);
+}
+
+function quickAsk(btn) {
+  const input = document.getElementById('chatInput');
+  input.value = btn.textContent.replace(/[^\w\s\?\-']/g,'').trim();
+  sendMessage();
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+}
+
+let micOn = false;
+function toggleMic() {
+  micOn = !micOn;
+  const btn = document.getElementById('micBtn');
+  btn.classList.toggle('active', micOn);
+  if (micOn) {
+    setTimeout(() => {
+      document.getElementById('chatInput').value = "Why do I feel sluggish after lunch?";
+      toggleMic();
+    }, 2000);
+  }
+}
+
+const medConflicts = {
+  'atorvastatin': [{ type:'danger', msg:'⚠️ Grapefruit & grapefruit juice — blocks statin metabolism, can cause serious side effects.' }, { type:'safe', msg:'✓ Dal, rice, vegetables — all safe with atorvastatin.' }],
+  'warfarin': [{ type:'danger', msg:'⚠️ Spinach, methi, palak, kale — high Vitamin K can reduce warfarin effectiveness.' }, { type:'warn', msg:'⚡ Garlic, ginger, turmeric in large amounts may increase bleeding risk.' }, { type:'safe', msg:'✓ Dal, paneer, roti — safe in normal portions.' }],
+  'metformin': [{ type:'warn', msg:'⚡ Alcohol significantly increases lactic acidosis risk with metformin.' }, { type:'safe', msg:'✓ High-fibre foods (dal, sabzi) are beneficial with metformin.' }],
+};
+
+function checkMeds() {
+  const input = document.getElementById('medInput').value.toLowerCase();
+  const results = document.getElementById('conflictResults');
+  results.innerHTML = '';
+  let found = false;
+  Object.keys(medConflicts).forEach(med => {
+    if (input.includes(med)) {
+      found = true;
+      medConflicts[med].forEach(c => {
+        results.innerHTML += `<div class="conflict-item ${c.type}">${c.msg}</div>`;
+      });
+    }
+  });
+  if (!found && input.length > 2) {
+    results.innerHTML = '<div class="conflict-item safe">✓ No major food interactions found for the medications entered. Always consult your doctor for personalised advice.</div>';
+  } else if (!found) {
+    results.innerHTML = '<div class="conflict-item warn">⚡ Please enter at least one medication name (e.g. Atorvastatin, Warfarin, Metformin)</div>';
+  }
+}
+</script>
+</body>
+</html>

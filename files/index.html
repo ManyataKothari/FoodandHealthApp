@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>NourishAI — Intelligent Food & Health</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-trail" id="cursorTrail"></div>
+
+<!-- NAV -->
+<nav class="nav" id="nav">
+  <div class="nav-inner">
+    <a href="index.html" class="logo">
+      <span class="logo-mark">N</span>
+      <span class="logo-text">NourishAI</span>
+    </a>
+    <div class="nav-links">
+      <a href="scan.html">Scan</a>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="community.html">Community</a>
+      <a href="coach.html">Coach</a>
+    </div>
+    <a href="dashboard.html" class="nav-cta">Get Started</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="grain"></div>
+  </div>
+  <div class="hero-content">
+    <div class="hero-badge">
+      <span class="badge-dot"></span>
+      Powered by Google Cloud AI
+    </div>
+    <h1 class="hero-title">
+      <span class="title-line">Your body.</span>
+      <span class="title-line italic">Your food.</span>
+      <span class="title-line">Your science.</span>
+    </h1>
+    <p class="hero-sub">NourishAI is the world's first health app that understands your DNA, reads your plate, and thinks with your doctor — not instead of them.</p>
+    <div class="hero-actions">
+      <a href="scan.html" class="btn-primary">Scan your first meal →</a>
+      <a href="dashboard.html" class="btn-ghost">See dashboard</a>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="phone-mockup">
+      <div class="phone-screen">
+        <div class="phone-status">
+          <span>9:41</span><span>●●●</span>
+        </div>
+        <div class="phone-content">
+          <div class="scan-ring">
+            <div class="scan-ring-inner">
+              <div class="scan-line"></div>
+              <div class="scan-icon">🍽️</div>
+            </div>
+          </div>
+          <p class="scan-label">Scanning meal…</p>
+          <div class="scan-result">
+            <div class="scan-item"><span>Protein</span><span class="val good">42g ✓</span></div>
+            <div class="scan-item"><span>Iron</span><span class="val warn">Low</span></div>
+            <div class="scan-item"><span>Calories</span><span class="val">648</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <span>DNA Meal Mapping</span><span class="dot">◆</span>
+    <span>Plate Vision AI</span><span class="dot">◆</span>
+    <span>Bio-Rhythm Clock</span><span class="dot">◆</span>
+    <span>Mood-Food Loop</span><span class="dot">◆</span>
+    <span>Pantry Waste Brain</span><span class="dot">◆</span>
+    <span>Med-Meal Safety</span><span class="dot">◆</span>
+    <span>Cultural Heritage Mode</span><span class="dot">◆</span>
+    <span>Deficiency Predictor</span><span class="dot">◆</span>
+    <span>DNA Meal Mapping</span><span class="dot">◆</span>
+    <span>Plate Vision AI</span><span class="dot">◆</span>
+    <span>Bio-Rhythm Clock</span><span class="dot">◆</span>
+    <span>Mood-Food Loop</span><span class="dot">◆</span>
+    <span>Pantry Waste Brain</span><span class="dot">◆</span>
+    <span>Med-Meal Safety</span><span class="dot">◆</span>
+  </div>
+</div>
+
+<!-- FEATURES BENTO -->
+<section class="features" id="features">
+  <div class="section-header">
+    <p class="eyebrow">What makes us different</p>
+    <h2 class="section-title">Features that <em>actually</em> don't exist yet</h2>
+  </div>
+  <div class="bento">
+    <!-- Card 1 - Large -->
+    <div class="bento-card bento-large feat-card" data-page="scan.html">
+      <div class="card-accent" style="background: #b8f0d4;"></div>
+      <div class="card-icon">👁️</div>
+      <h3>Plate Vision Scanner</h3>
+      <p>Point. Snap. Done. Our GCP Vision AI reads every ingredient in your Indian meal — thali, biryani, sabzi — and logs your macros in 3 seconds.</p>
+      <div class="card-tag">Cloud Vision API</div>
+      <div class="card-arrow">→</div>
+    </div>
+    <!-- Card 2 -->
+    <div class="bento-card feat-card" data-page="dashboard.html">
+      <div class="card-icon">🧬</div>
+      <h3>DNA-to-Dish</h3>
+      <p>Upload your 23andMe file. Get meals built around your actual genetic variants.</p>
+      <div class="card-tag">Vertex AI</div>
+    </div>
+    <!-- Card 3 -->
+    <div class="bento-card feat-card" data-page="coach.html">
+      <div class="card-icon">🗣️</div>
+      <h3>Voice Coach</h3>
+      <p>Talk to your health coach while cooking — hands-free nutrition logging.</p>
+      <div class="card-tag">Gemini + Speech API</div>
+    </div>
+    <!-- Card 4 - Tall -->
+    <div class="bento-card bento-tall feat-card" data-page="dashboard.html">
+      <div class="card-icon">🩸</div>
+      <h3>Bio-Rhythm Meal Clock</h3>
+      <p>Syncs your wearable data to tell you not just what to eat — but <em>when</em> based on your circadian rhythm and HRV.</p>
+      <div class="mood-chart">
+        <div class="mood-bar" style="height:40%"><span>6am</span></div>
+        <div class="mood-bar active" style="height:85%"><span>12pm</span></div>
+        <div class="mood-bar" style="height:60%"><span>3pm</span></div>
+        <div class="mood-bar" style="height:70%"><span>7pm</span></div>
+      </div>
+      <div class="card-tag">GCP Healthcare API</div>
+    </div>
+    <!-- Card 5 -->
+    <div class="bento-card feat-card" data-page="community.html">
+      <div class="card-icon">🌍</div>
+      <h3>Neighbourhood Food Map</h3>
+      <p>Live map of healthy home cooks and local farmers near you.</p>
+      <div class="card-tag">Google Maps Platform</div>
+    </div>
+    <!-- Card 6 -->
+    <div class="bento-card feat-card" data-page="dashboard.html">
+      <div class="card-icon">🧠</div>
+      <h3>Mood-Food Loop</h3>
+      <p>2-tap mood check after meals. AI builds your personal food-mood correlation map.</p>
+      <div class="card-tag">Vertex AI</div>
+    </div>
+    <!-- Card 7 - Wide -->
+    <div class="bento-card bento-wide feat-card" data-page="dashboard.html">
+      <div class="card-icon">💊</div>
+      <h3>Med-Meal Conflict Checker</h3>
+      <p>Scan your prescription. Get instant drug-nutrient interaction warnings. The safety feature no food app has ever built.</p>
+      <div class="pill-demo">
+        <span class="pill danger">Grapefruit ✗ Statins</span>
+        <span class="pill danger">Spinach ✗ Warfarin</span>
+        <span class="pill ok">Dal ✓ Safe</span>
+      </div>
+      <div class="card-tag">GCP Healthcare API + Cloud Functions</div>
+    </div>
+    <!-- Card 8 -->
+    <div class="bento-card feat-card" data-page="dashboard.html">
+      <div class="card-icon">📦</div>
+      <h3>Pantry Waste Brain</h3>
+      <p>Photograph your fridge. Get recipes from expiring items. Track your food waste score.</p>
+      <div class="card-tag">Cloud Vision + Firebase</div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<section class="stats-section">
+  <div class="stats-grid">
+    <div class="stat-item">
+      <div class="stat-num">3s</div>
+      <div class="stat-label">Meal scanning time</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">800+</div>
+      <div class="stat-label">Indian dishes recognised</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">11</div>
+      <div class="stat-label">GCP services integrated</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">0</div>
+      <div class="stat-label">Western-biased defaults</div>
+    </div>
+  </div>
+</section>
+
+<!-- CULTURAL MODE -->
+<section class="cultural-section">
+  <div class="cultural-inner">
+    <div class="cultural-text">
+      <p class="eyebrow">Built for Bharat</p>
+      <h2>A food app that finally understands <em>your</em> culture</h2>
+      <p>Jain. Halal. Vrat. Regional festivals. Ayurvedic principles. NourishAI adapts its entire recommendation engine to your dietary identity — not a generic Western template.</p>
+      <div class="culture-pills">
+        <span class="cpill active">Jain 🟢</span>
+        <span class="cpill">Halal ☪️</span>
+        <span class="cpill">Vrat 🪔</span>
+        <span class="cpill">Ayurvedic 🌿</span>
+        <span class="cpill">Vegan 🌱</span>
+      </div>
+    </div>
+    <div class="cultural-visual">
+      <div class="thali-card">
+        <div class="thali-header">
+          <span class="thali-badge">Jain Mode</span>
+          <span class="thali-cal">1,840 kcal</span>
+        </div>
+        <div class="thali-meals">
+          <div class="thali-meal">
+            <span class="meal-emoji">🌅</span>
+            <div>
+              <div class="meal-name">Breakfast</div>
+              <div class="meal-detail">Sabudana khichdi · Coconut chutney</div>
+            </div>
+            <span class="meal-check">✓</span>
+          </div>
+          <div class="thali-meal">
+            <span class="meal-emoji">☀️</span>
+            <div>
+              <div class="meal-name">Lunch</div>
+              <div class="meal-detail">Paneer sabzi · Roti · Dal · Chaas</div>
+            </div>
+            <span class="meal-check">✓</span>
+          </div>
+          <div class="thali-meal upcoming">
+            <span class="meal-emoji">🌙</span>
+            <div>
+              <div class="meal-name">Dinner</div>
+              <div class="meal-detail">Rajma · Brown rice · Raita</div>
+            </div>
+            <span class="meal-soon">Soon</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="cta-inner">
+    <h2>Ready to know your food like never before?</h2>
+    <p>Start with a free meal scan. No credit card. No Western bias.</p>
+    <a href="scan.html" class="btn-primary btn-large">Scan your first meal →</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="logo-mark">N</span>
+      <span>NourishAI</span>
+    </div>
+    <div class="footer-links">
+      <a href="scan.html">Scan</a>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="community.html">Community</a>
+      <a href="coach.html">Coach</a>
+    </div>
+    <div class="footer-note">Built on Google Cloud · AMD Ideathon 2025</div>
+  </div>
+</footer>
+
+<script src="js/main.js"></script>
+</body>
+</html>

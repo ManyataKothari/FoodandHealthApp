@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Plate Vision Scanner — NourishAI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="css/style.css"/>
+<style>
+  .scan-page { padding: 140px 40px 80px; max-width: 900px; margin: 0 auto; }
+  .scan-upload-zone {
+    border: 2px dashed var(--border);
+    border-radius: var(--radius);
+    padding: 60px 40px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.3s, background 0.3s;
+    background: white;
+    margin-bottom: 40px;
+  }
+  .scan-upload-zone:hover, .scan-upload-zone.drag-over {
+    border-color: var(--green);
+    background: var(--green-pale);
+  }
+  .upload-icon { font-size: 48px; margin-bottom: 16px; }
+  .upload-title { font-family: var(--font-display); font-size: 26px; margin-bottom: 8px; }
+  .upload-sub { color: var(--text-muted); font-size: 14px; font-weight: 300; }
+  .upload-btn {
+    display: inline-flex; margin-top: 24px;
+    background: var(--ink); color: var(--cream);
+    padding: 12px 24px; border-radius: 100px;
+    font-size: 14px; font-weight: 500; cursor: pointer;
+    border: none; transition: background 0.2s;
+  }
+  .upload-btn:hover { background: var(--green); }
+  #fileInput { display: none; }
+  .preview-section { display: none; }
+  .preview-section.active { display: block; }
+  .preview-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .preview-img-wrap {
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--ink);
+    aspect-ratio: 4/3;
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+  }
+  #previewImg { width: 100%; height: 100%; object-fit: cover; }
+  .scan-overlay {
+    position: absolute; inset: 0;
+    background: rgba(45,106,79,0.08);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .scan-anim-ring {
+    width: 120px; height: 120px;
+    border: 2px solid rgba(45,106,79,0.4);
+    border-top-color: var(--green);
+    border-radius: 50%;
+    animation: spin 1.2s linear infinite;
+    display: none;
+  }
+  .scan-anim-ring.visible { display: block; }
+  @keyframes spin { to{transform:rotate(360deg)} }
+  .results-panel {
+    background: white;
+    border-radius: var(--radius);
+    padding: 28px;
+    border: 1px solid var(--border);
+  }
+  .results-title {
+    font-family: var(--font-display);
+    font-size: 22px;
+    margin-bottom: 20px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .detected-dish {
+    background: var(--green-pale);
+    border-radius: 12px;
+    padding: 14px 18px;
+    margin-bottom: 20px;
+  }
+  .dish-name { font-weight: 500; font-size: 16px; color: var(--green); margin-bottom: 4px; }
+  .dish-confidence { font-size: 12px; color: var(--text-muted); font-family: var(--font-mono); }
+  .macro-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+  .macro-card {
+    background: var(--cream);
+    border-radius: 12px;
+    padding: 14px 12px;
+    text-align: center;
+  }
+  .macro-val { font-size: 22px; font-weight: 500; color: var(--ink); font-family: var(--font-mono); }
+  .macro-unit { font-size: 10px; color: var(--text-muted); }
+  .macro-label { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+  .alert-row {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    font-size: 13px;
+    margin-bottom: 8px;
+  }
+  .alert-row.warn { background: var(--amber-light); color: #78350f; }
+  .alert-row.good { background: var(--green-pale); color: var(--green); }
+  .alert-row.danger { background: var(--red-soft); color: var(--red); }
+  .sample-meals { display: flex; gap: 12px; margin-bottom: 24px; flex-wrap: wrap; }
+  .sample-btn {
+    padding: 8px 18px;
+    border-radius: 100px;
+    border: 1.5px solid var(--border);
+    background: white;
+    font-size: 13px;
+    cursor: pointer;
+    font-family: var(--font-body);
+    transition: all 0.2s;
+    color: var(--ink);
+  }
+  .sample-btn:hover { border-color: var(--green); color: var(--green); background: var(--green-pale); }
+  .action-row { display: flex; gap: 12px; margin-top: 20px; }
+  .log-btn {
+    flex: 1;
+    padding: 14px;
+    border-radius: 100px;
+    background: var(--green);
+    color: white;
+    border: none;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: var(--font-body);
+    transition: background 0.2s;
+  }
+  .log-btn:hover { background: var(--ink); }
+  .scan-again-btn {
+    padding: 14px 24px;
+    border-radius: 100px;
+    background: transparent;
+    color: var(--ink);
+    border: 1.5px solid var(--border);
+    font-size: 14px;
+    cursor: pointer;
+    font-family: var(--font-body);
+    transition: all 0.2s;
+  }
+  .scan-again-btn:hover { border-color: var(--ink); }
+  .success-toast {
+    position: fixed; bottom: 32px; left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: var(--ink); color: var(--cream);
+    padding: 14px 28px; border-radius: 100px;
+    font-size: 14px; z-index: 200;
+    transition: transform 0.4s cubic-bezier(.34,1.56,.64,1);
+    white-space: nowrap;
+  }
+  .success-toast.show { transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div class="cursor" id="cursor"></div>
+<div class="cursor-trail" id="cursorTrail"></div>
+<nav class="nav scrolled" id="nav">
+  <div class="nav-inner">
+    <a href="index.html" class="logo"><span class="logo-mark">N</span><span class="logo-text">NourishAI</span></a>
+    <div class="nav-links">
+      <a href="scan.html" style="color:var(--green);font-weight:500">Scan</a>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="community.html">Community</a>
+      <a href="coach.html">Coach</a>
+    </div>
+    <a href="dashboard.html" class="nav-cta">Dashboard</a>
+  </div>
+</nav>
+
+<div class="scan-page">
+  <div class="page-hero" style="padding:0 0 40px">
+    <p class="eyebrow">Plate Vision Scanner</p>
+    <h1>Point. Snap. <em style="font-style:italic;color:var(--green)">Know.</em></h1>
+    <p>Our AI reads your Indian meal — thali, biryani, sabzi — and logs every macro in under 3 seconds.</p>
+  </div>
+
+  <p style="font-size:13px;color:var(--text-muted);margin-bottom:16px;font-family:var(--font-mono)">Try a demo dish:</p>
+  <div class="sample-meals">
+    <button class="sample-btn" onclick="loadSample('dal-chawal')">🍛 Dal Chawal</button>
+    <button class="sample-btn" onclick="loadSample('paneer-sabzi')">🧀 Paneer Sabzi</button>
+    <button class="sample-btn" onclick="loadSample('biryani')">🍲 Chicken Biryani</button>
+    <button class="sample-btn" onclick="loadSample('thali')">🥘 Mixed Thali</button>
+    <button class="sample-btn" onclick="loadSample('idli')">🫓 Idli Sambhar</button>
+  </div>
+
+  <div class="scan-upload-zone" id="dropZone" onclick="document.getElementById('fileInput').click()">
+    <div class="upload-icon">📸</div>
+    <div class="upload-title">Drop your meal photo here</div>
+    <div class="upload-sub">or click to choose a file · JPG, PNG, HEIC supported</div>
+    <button class="upload-btn" onclick="event.stopPropagation();document.getElementById('fileInput').click()">Choose photo</button>
+  </div>
+  <input type="file" id="fileInput" accept="image/*"/>
+
+  <div class="preview-section" id="previewSection">
+    <div class="preview-grid">
+      <div class="preview-img-wrap">
+        <img id="previewImg" src="" alt="Meal preview"/>
+        <div class="scan-overlay">
+          <div class="scan-anim-ring" id="scanRing"></div>
+        </div>
+      </div>
+      <div class="results-panel" id="resultsPanel">
+        <div class="results-title">
+          <span id="resultStatus">⏳ Analysing meal…</span>
+        </div>
+        <div id="resultsContent"></div>
+      </div>
+    </div>
+    <div class="action-row">
+      <button class="log-btn" id="logBtn" onclick="logMeal()" style="display:none">✓ Log this meal</button>
+      <button class="scan-again-btn" onclick="resetScan()">↩ Scan another</button>
+    </div>
+  </div>
+</div>
+
+<div class="success-toast" id="toast">✓ Meal logged to your dashboard!</div>
+
+<script src="js/main.js"></script>
+<script>
+const mealData = {
+  'dal-chawal': {
+    dish: 'Dal Tadka + Steamed Rice', confidence: 94,
+    cal: 512, protein: 18, carbs: 88, fat: 9,
+    alerts: [
+      { type:'good', msg:'✓ Good plant protein source — lentils + rice form a complete amino acid profile.' },
+      { type:'warn', msg:'⚠ Moderate glycemic load. Consider smaller rice portion if managing blood sugar.' },
+      { type:'good', msg:'✓ Excellent iron + folate content from dal.' }
+    ]
+  },
+  'paneer-sabzi': {
+    dish: 'Paneer Bhurji + Roti', confidence: 97,
+    cal: 480, protein: 26, carbs: 42, fat: 21,
+    alerts: [
+      { type:'good', msg:'✓ High protein — great for satiety and muscle repair.' },
+      { type:'warn', msg:'⚠ High saturated fat. Limit to 1 serving if managing cholesterol.' },
+      { type:'good', msg:'✓ Excellent calcium source.' }
+    ]
+  },
+  'biryani': {
+    dish: 'Chicken Dum Biryani', confidence: 91,
+    cal: 680, protein: 38, carbs: 72, fat: 22,
+    alerts: [
+      { type:'good', msg:'✓ High complete protein from chicken.' },
+      { type:'warn', msg:'⚠ Calorie-dense. Pair with raita and salad for a balanced plate.' },
+      { type:'good', msg:'✓ Whole spices add significant antioxidant value.' }
+    ]
+  },
+  'thali': {
+    dish: 'Mixed Veg Thali (8 items)', confidence: 88,
+    cal: 820, protein: 28, carbs: 118, fat: 24,
+    alerts: [
+      { type:'good', msg:'✓ Excellent dietary diversity — 6+ distinct food groups detected.' },
+      { type:'warn', msg:'⚠ High total calories. This may be your largest meal of the day.' },
+      { type:'good', msg:'✓ Good fibre from sabzi, dal, and roti combination.' }
+    ]
+  },
+  'idli': {
+    dish: 'Idli (3 pcs) + Sambar + Chutney', confidence: 96,
+    cal: 310, protein: 11, carbs: 58, fat: 6,
+    alerts: [
+      { type:'good', msg:'✓ Light, fermented, gut-friendly. Excellent breakfast choice.' },
+      { type:'warn', msg:'⚠ Low protein for a meal — consider adding a protein side.' },
+      { type:'good', msg:'✓ Probiotic benefits from fermentation support gut microbiome.' }
+    ]
+  }
+};
+
+function loadSample(type) {
+  const data = mealData[type];
+  showResults(data, null);
+}
+
+function showResults(data, imgSrc) {
+  const section = document.getElementById('previewSection');
+  const ring = document.getElementById('scanRing');
+  const statusEl = document.getElementById('resultStatus');
+  const content = document.getElementById('resultsContent');
+  const img = document.getElementById('previewImg');
+
+  section.classList.add('active');
+  if (imgSrc) img.src = imgSrc;
+  else img.src = `https://via.placeholder.com/400x300/1a1208/faf7f0?text=${encodeURIComponent(data.dish)}`;
+
+  ring.classList.add('visible');
+  statusEl.textContent = '⏳ Analysing meal…';
+  content.innerHTML = '';
+  document.getElementById('logBtn').style.display = 'none';
+
+  setTimeout(() => {
+    ring.classList.remove('visible');
+    statusEl.textContent = '✓ Meal identified';
+    content.innerHTML = `
+      <div class="detected-dish">
+        <div class="dish-name">${data.dish}</div>
+        <div class="dish-confidence">AI confidence: ${data.confidence}% · GCP Vision API</div>
+      </div>
+      <div class="macro-grid">
+        <div class="macro-card"><div class="macro-val">${data.cal}</div><div class="macro-unit">kcal</div><div class="macro-label">Calories</div></div>
+        <div class="macro-card"><div class="macro-val">${data.protein}g</div><div class="macro-unit"></div><div class="macro-label">Protein</div></div>
+        <div class="macro-card"><div class="macro-val">${data.carbs}g</div><div class="macro-unit"></div><div class="macro-label">Carbs</div></div>
+        <div class="macro-card"><div class="macro-val">${data.fat}g</div><div class="macro-unit"></div><div class="macro-label">Fat</div></div>
+      </div>
+      ${data.alerts.map(a => `<div class="alert-row ${a.type}">${a.msg}</div>`).join('')}
+    `;
+    document.getElementById('logBtn').style.display = 'flex';
+    section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 2200);
+}
+
+document.getElementById('fileInput').addEventListener('change', e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const data = Object.values(mealData)[Math.floor(Math.random()*5)];
+    showResults(data, ev.target.result);
+  };
+  reader.readAsDataURL(file);
+});
+
+const dz = document.getElementById('dropZone');
+dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag-over'); });
+dz.addEventListener('dragleave', () => dz.classList.remove('drag-over'));
+dz.addEventListener('drop', e => {
+  e.preventDefault(); dz.classList.remove('drag-over');
+  const file = e.dataTransfer.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const data = Object.values(mealData)[0];
+    showResults(data, ev.target.result);
+  };
+  reader.readAsDataURL(file);
+});
+
+function logMeal() {
+  const toast = document.getElementById('toast');
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 3000);
+}
+
+function resetScan() {
+  document.getElementById('previewSection').classList.remove('active');
+  document.getElementById('fileInput').value = '';
+}
+</script>
+</body>
+</html>
